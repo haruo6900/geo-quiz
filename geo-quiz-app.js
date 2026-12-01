@@ -5,7 +5,7 @@
   const STATS_KEY = 'geoQuizStatsV1';
   const SETTINGS_KEY = 'geoQuizSettingsV1';
   const RING_LEN = 326.73;
-  const MODE_LABEL = { flash: '一問一答', tf: '正誤問題', mix: 'ミックス' };
+  const MODE_LABEL = { flash: '一問一答', tf: '正誤問題', map: '地図問題', mix: 'ミックス' };
 
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -354,7 +354,7 @@
       ? '<span class="streak-tag">🔥 ' + state.streak + '連続</span>' : '';
     const tags = '<div class="q-tag-row">' +
       '<span class="unit-tag" style="--c:' + u.color + '"><i></i>' + esc(u.short) + '</span>' +
-      '<span class="type-tag">' + (q.type === 'flash' ? '一問一答' : '正誤問題') + '</span>' +
+      '<span class="type-tag">' + (q.type === 'flash' ? '一問一答' : q.type === 'map' ? '地図問題' : '正誤問題') + '</span>' +
       streakTag + '</div>';
 
     if (q.type === 'flash') {
@@ -364,6 +364,19 @@
         '<button class="reveal-btn" type="button" id="revealBtn"><span>答えを見る</span><kbd>Space</kbd></button>' +
         '</div>';
       $('revealBtn').addEventListener('click', revealFlash);
+    } else if (q.type === 'map') {
+      const choices = q.c.map((text, i) =>
+        '<button class="map-choice" type="button" data-i="' + i + '">' +
+        '<span>' + esc(text) + '</span><kbd>' + (i + 1) + '</kbd></button>'
+      ).join('');
+      el.questionCard.innerHTML = tags +
+        '<h2 class="q-text map-q">' + esc(q.q) + '</h2>' +
+        renderMap(q) +
+        '<div class="map-choices" id="mapChoices">' + choices + '</div>' +
+        '<div id="mapFeedback"></div>';
+      el.questionCard.querySelectorAll('.map-choice').forEach((b) => {
+        b.addEventListener('click', () => answerMap(Number(b.dataset.i)));
+      });
     } else {
       el.questionCard.innerHTML = tags +
         '<h2 class="q-text">' + esc(q.q) + '</h2>' +
@@ -376,6 +389,90 @@
         b.addEventListener('click', () => answerTF(b.dataset.val === 'true'));
       });
     }
+  }
+
+  function renderMap(q) {
+    const maps = window.GEO_MAPS && window.GEO_MAPS.maps;
+    const map = maps && maps[q.map];
+    if (!map) {
+      return '<div class="map-missing">地図データを読み込めませんでした。</div>';
+    }
+    const focus = new Set(q.focus || []);
+    const paths = map.paths.map((p) => {
+      const cls = 'map-country' +
+        (p.ctx ? ' is-ctx' : '') +
+        (focus.has(p.id) ? ' is-focus' : '');
+      return '<path class="' + cls + '" data-id="' + p.id + '" d="' + p.d + '"></path>';
+    }).join('');
+
+    let guides = '';
+    if (map.guides) {
+      if (typeof map.guides.equator === 'number') {
+        guides += guideLine(map, map.guides.equator, '赤道');
+      }
+      if (typeof map.guides.tropic === 'number') {
+        guides += guideLine(map, map.guides.tropic, '北回帰線');
+      }
+    }
+
+    let pin = '';
+    if (q.mark && map.points && map.points[q.mark]) {
+      const p = map.points[q.mark];
+      pin = '<g class="map-pin" data-mark="' + q.mark + '" transform="translate(' + p[0] + ' ' + p[1] + ')">' +
+        '<circle class="pin-ring" r="15"></circle>' +
+        '<circle class="pin-core" r="10"></circle>' +
+        '<text class="pin-text" y="4">1</text></g>';
+    }
+
+    const legend = focus.size
+      ? '<span class="lg-focus"></span>色をつけた国'
+      : '<span class="lg-pin">1</span>①の地点';
+
+    return '<div class="map-wrap">' +
+      '<svg class="map-svg" viewBox="0 0 ' + map.w + ' ' + map.h + '" role="img" aria-label="' + esc(q.q) + '">' +
+      '<rect class="map-water" x="0" y="0" width="' + map.w + '" height="' + map.h + '"></rect>' +
+      '<g class="map-countries">' + paths + '</g>' +
+      guides +
+      pin +
+      '</svg>' +
+      '<div class="map-legend">' + legend + '</div>' +
+      '</div>';
+  }
+
+  function guideLine(map, y, label) {
+    return '<line class="map-guide" x1="0" y1="' + y + '" x2="' + map.w + '" y2="' + y + '"></line>' +
+      '<text class="map-guide-label" x="9" y="' + (y - 6) + '">' + label + '</text>';
+  }
+
+  function answerMap(index) {
+    if (state.answered) return;
+    const q = state.queue[state.index];
+    if (!q || q.type !== 'map') return;
+    if (index < 0 || index >= q.c.length) return;
+    state.answered = true;
+    const correct = index === q.ans;
+    record(q, correct, q.c[index]);
+
+    const choices = $('mapChoices');
+    if (choices) {
+      choices.querySelectorAll('.map-choice').forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.ans) b.classList.add('is-correct');
+        else if (i === index) b.classList.add('is-wrong');
+        if (i === index) b.classList.add('chosen');
+      });
+    }
+
+    const fb = $('mapFeedback');
+    if (!fb) return;
+    fb.innerHTML =
+      '<div class="feedback ' + (correct ? 'ok' : 'ng') + '">' +
+      '<div class="fb-head"><span class="fb-icon">' + (correct ? '✓' : '✕') + '</span>' +
+      '<div><b>' + (correct ? '正解！' : 'おしい！') + '</b>' +
+      '<span class="fb-correct">正解は「' + esc(q.c[q.ans]) + '」</span></div></div>' +
+      '<div class="explain"><span class="label">解説</span><p>' + esc(q.e) + '</p></div>' +
+      addNextRow() + '</div>';
+    $('nextBtn').addEventListener('click', nextQuestion);
   }
 
   function revealFlash() {
@@ -548,7 +645,7 @@
     }
     el.reviewList.innerHTML = wrong.map((a, i) => {
       const q = a.q;
-      const correctText = q.type === 'flash' ? q.a : (q.ok ? '○ 正しい' : '× 誤り');
+      const correctText = q.type === 'flash' ? q.a : q.type === 'map' ? q.c[q.ans] : (q.ok ? '○ 正しい' : '× 誤り');
       return '<details class="review-item"><summary>' +
         '<span class="review-num">' + (i + 1) + '</span>' +
         '<span class="review-q">' + esc(q.q) + '</span>' +
@@ -697,6 +794,12 @@
       } else if (e.key === ' ') {
         e.preventDefault();
       }
+      return;
+    }
+
+    if (q.type === 'map' && !state.answered && /^[1-4]$/.test(e.key)) {
+      e.preventDefault();
+      answerMap(Number(e.key) - 1);
       return;
     }
 

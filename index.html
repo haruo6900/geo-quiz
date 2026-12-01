@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f7b6c">
 <title>GEO QUIZ | 東南アジア・乾燥地域・アフリカ</title>
-<meta name="description" content="高校地理の東南アジア・中央アジア／西アジア／北アフリカ・サハラ以南アフリカを、一問一答と正誤問題で復習できるクイズアプリ。">
+<meta name="description" content="高校地理の東南アジア・中央アジア／西アジア／北アフリカ・サハラ以南アフリカを、一問一答・正誤問題・地図問題で復習できるクイズアプリ。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -67,7 +67,7 @@
         <span class="kicker"><i class="pulse"></i>高校地理 2部1章5節</span>
         <h1>GEO<br><span>QUIZ</span></h1>
         <p class="hero-sub">地図と暮らしを、<br>クイズでつなぐ。</p>
-        <p class="hero-desc">東南アジア・中央アジア／西アジア／北アフリカ・サハラ以南アフリカ。自然・宗教・農業・経済を、一問一答と正誤問題で総復習。</p>
+        <p class="hero-desc">東南アジア・中央アジア／西アジア／北アフリカ・サハラ以南アフリカ。自然・宗教・農業・経済を、一問一答・正誤問題・地図問題で総復習。</p>
 
         <div class="hero-stats">
           <div><b id="statAnswered">0</b><span>累計解答</span></div>
@@ -97,10 +97,15 @@
               <b>正誤問題</b>
               <small>○か×かで判定</small>
             </button>
+            <button class="mode-card" type="button" data-mode="map">
+              <span class="mode-icon">🗺️</span>
+              <b>地図問題</b>
+              <small>地図から答える</small>
+            </button>
             <button class="mode-card" type="button" data-mode="mix">
               <span class="mode-icon">🎲</span>
               <b>ミックス</b>
-              <small>両方ランダム</small>
+              <small>すべてランダム</small>
             </button>
           </div>
         </div>
@@ -163,7 +168,7 @@
     </div>
 
     <div class="question-card" id="questionCard"></div>
-    <p class="kbd-hint"><kbd>Space</kbd> 答えを見る／次へ　<kbd>1</kbd><kbd>2</kbd> 解答</p>
+    <p class="kbd-hint"><kbd>Space</kbd> 答えを見る／次へ　<kbd>1</kbd>〜<kbd>4</kbd> 解答</p>
   </section>
 
   <!-- ========== RESULT ========== -->
@@ -231,6 +236,7 @@
 
 <div id="confetti" aria-hidden="true"></div>
 
+<script src="./geo-quiz-map-data.js" defer></script>
 <script src="./geo-quiz-data.js" defer></script>
 <script src="./geo-quiz-app.js" defer></script>
 </body>
