@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f7b6c">
+<title>GEO QUIZ | 東南アジア・乾燥地域・アフリカ</title>
+<meta name="description" content="高校地理の東南アジア・中央アジア／西アジア／北アフリカ・サハラ以南アフリカを、一問一答と正誤問題で復習できるクイズアプリ。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="GEO QUIZ">
+<link rel="manifest" href="./geo-quiz.webmanifest">
+<link rel="icon" href="./geo-quiz-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./geo-quiz-touch-icon.png">
+<link rel="stylesheet" href="./geo-quiz.css">
+<script>
+  try {
+    var saved = JSON.parse(localStorage.getItem('geoQuizSettingsV1') || '{}');
+    if (saved.theme === 'dark' || saved.theme === 'light') {
+      document.documentElement.setAttribute('data-theme', saved.theme);
+    }
+  } catch (err) { /* ignore */ }
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9"></circle>
+          <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+          <path d="M3.5 9h17M3.5 15h17"></path>
+        </svg>
+      </span>
+      <span class="brand-text">GEO QUIZ<small>ちりクイズ</small></span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="サウンドを切り替える" title="サウンド">🔊</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="テーマを切り替える" title="テーマ">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main id="appRoot">
+  <!-- ========== HOME ========== -->
+  <section class="screen" id="homeScreen">
+    <div class="home-grid">
+      <section class="hero">
+        <div class="hero-art" aria-hidden="true">
+          <span class="orbit orbit-1"></span>
+          <span class="orbit orbit-2"></span>
+          <span class="orbit orbit-3"></span>
+          <svg class="globe-svg" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <ellipse cx="100" cy="100" rx="28" ry="72" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <ellipse cx="100" cy="100" rx="52" ry="72" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M28 100h144M40 66h120M40 134h120" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M45 45c22 10 38 10 55 2s33-8 55 2" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M45 155c22-10 38-10 55-2s33 8 55-2" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="152" cy="58" r="5" fill="#e2604a"/>
+            <circle cx="62" cy="142" r="3.5" fill="#d9a521"/>
+          </svg>
+        </div>
+
+        <span class="kicker"><i class="pulse"></i>高校地理 2部1章5節</span>
+        <h1>GEO<br><span>QUIZ</span></h1>
+        <p class="hero-sub">地図と暮らしを、<br>クイズでつなぐ。</p>
+        <p class="hero-desc">東南アジア・中央アジア／西アジア／北アフリカ・サハラ以南アフリカ。自然・宗教・農業・経済を、一問一答と正誤問題で総復習。</p>
+
+        <div class="hero-stats">
+          <div><b id="statAnswered">0</b><span>累計解答</span></div>
+          <div><b id="statAccuracy">—</b><span>通算正答率</span></div>
+          <div><b id="statStreak">0<small>日</small></b><span>連続学習</span></div>
+        </div>
+
+        <div class="unit-legend" id="unitLegend"></div>
+      </section>
+
+      <section class="setup card">
+        <div class="setup-head">
+          <span class="kicker small">STUDY MENU</span>
+          <h2>学習メニュー</h2>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span class="field-num">01</span><label>出題形式</label></div>
+          <div class="mode-grid" id="modeGrid">
+            <button class="mode-card" type="button" data-mode="flash">
+              <span class="mode-icon">💡</span>
+              <b>一問一答</b>
+              <small>答えを思い出す</small>
+            </button>
+            <button class="mode-card" type="button" data-mode="tf">
+              <span class="mode-icon">⭕</span>
+              <b>正誤問題</b>
+              <small>○か×かで判定</small>
+            </button>
+            <button class="mode-card" type="button" data-mode="mix">
+              <span class="mode-icon">🎲</span>
+              <b>ミックス</b>
+              <small>両方ランダム</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span class="field-num">02</span><label>出題範囲</label></div>
+          <div class="chips" id="unitChips">
+            <button class="chip" type="button" data-unit="all">全範囲</button>
+            <button class="chip unit" type="button" data-unit="sea" style="--c:#0f7b6c"><i></i>東南アジア</button>
+            <button class="chip unit" type="button" data-unit="dry" style="--c:#b9771d"><i></i>乾燥地域</button>
+            <button class="chip unit" type="button" data-unit="africa" style="--c:#6d55b3"><i></i>アフリカ</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span class="field-num">03</span><label>問題数</label></div>
+          <div class="chips count" id="countChips">
+            <button class="chip" type="button" data-count="10">10問</button>
+            <button class="chip" type="button" data-count="20">20問</button>
+            <button class="chip" type="button" data-count="30">30問</button>
+            <button class="chip" type="button" data-count="0">全問</button>
+          </div>
+        </div>
+
+        <div class="pool-hint">この条件で <b id="poolCount">0</b> 問</div>
+        <button class="start-btn" type="button" id="startBtn">
+          <span id="startLabel">スタート</span>
+          <span class="start-arrow">→</span>
+        </button>
+        <p class="micro">Space / Enter でも操作できます</p>
+      </section>
+    </div>
+
+    <section class="records card">
+      <div class="records-head">
+        <div>
+          <span class="kicker small">YOUR RECORD</span>
+          <h2>単元別の学習記録</h2>
+        </div>
+        <button class="text-btn" type="button" id="resetBtn">記録をリセット</button>
+      </div>
+      <div class="unit-stats" id="unitStats"></div>
+      <div class="record-foot">
+        <span>自己ベスト正答率 <b id="bestAcc">—</b></span>
+        <span>挑戦回数 <b id="sessionCount">0</b> 回</span>
+        <span>最高連続正解 <b id="bestStreak">0</b> 問</span>
+      </div>
+    </section>
+  </section>
+
+  <!-- ========== QUIZ ========== -->
+  <section class="screen" id="quizScreen" hidden>
+    <div class="quiz-hud">
+      <button class="icon-btn" type="button" id="quizBack" aria-label="学習を終了する">←</button>
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="quizUnitTag">東南アジア</span><span id="quizProgressText">1 / 10</span></div>
+        <div class="progress-track"><i id="quizProgressBar"></i></div>
+      </div>
+      <div class="score-chip"><b id="quizScore">0</b><small>正解</small></div>
+    </div>
+
+    <div class="question-card" id="questionCard"></div>
+    <p class="kbd-hint"><kbd>Space</kbd> 答えを見る／次へ　<kbd>1</kbd><kbd>2</kbd> 解答</p>
+  </section>
+
+  <!-- ========== RESULT ========== -->
+  <section class="screen" id="resultScreen" hidden>
+    <div class="result-card card">
+      <div class="result-hero">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-fg" id="resultRing" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-label"><span id="resultPercent">0</span><small>%</small></div>
+        </div>
+        <div class="result-copy">
+          <span class="kicker small" id="resultMeta">MIX ・ 全範囲</span>
+          <div class="rank-line">
+            <span class="rank-badge" id="rankLetter">A</span>
+            <h1 id="resultTitle">よくできました</h1>
+          </div>
+          <p id="resultMessage"></p>
+        </div>
+      </div>
+
+      <div class="result-stats">
+        <div><b id="resultCorrect">0</b><span>正解</span></div>
+        <div><b id="resultWrong">0</b><span>不正解</span></div>
+        <div><b id="resultStreak">0</b><span>最大連続</span></div>
+        <div><b id="resultTime">0:00</b><span>時間</span></div>
+      </div>
+
+      <div class="review-block">
+        <div class="review-head">
+          <h2>復習ノート</h2>
+          <span id="reviewCount">0問</span>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn primary" type="button" id="retryBtn">もう一度挑戦</button>
+        <button class="btn ghost" type="button" id="reviewWrongBtn">間違いだけ復習</button>
+        <button class="btn ghost" type="button" id="resultHomeBtn">ホームへ</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="modal" id="quitDialog">
+  <h3>学習を終了しますか？</h3>
+  <p>ここまでの解答は学習記録に保存されています。</p>
+  <div class="modal-actions">
+    <button class="btn ghost" type="button" data-close>続ける</button>
+    <button class="btn danger" type="button" id="confirmQuit">終了する</button>
+  </div>
+</dialog>
+
+<dialog class="modal" id="resetDialog">
+  <h3>学習記録をリセットしますか？</h3>
+  <p>累計解答数・正答率・連続学習日数などの記録がすべて消えます。この操作は取り消せません。</p>
+  <div class="modal-actions">
+    <button class="btn ghost" type="button" data-close>キャンセル</button>
+    <button class="btn danger" type="button" id="confirmReset">リセットする</button>
+  </div>
+</dialog>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<script src="./geo-quiz-data.js" defer></script>
+<script src="./geo-quiz-app.js" defer></script>
+</body>
+</html>

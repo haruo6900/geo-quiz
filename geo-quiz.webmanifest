@@ -1,0 +1,33 @@
+{
+  "name": "GEO QUIZ | 地理クイズ",
+  "short_name": "GEO QUIZ",
+  "description": "東南アジア・中央アジア／西アジア／北アフリカ・サハラ以南アフリカを、一問一答と正誤問題で復習できる地理クイズ。",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3eee3",
+  "theme_color": "#0f7b6c",
+  "icons": [
+    {
+      "src": "./geo-quiz-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./geo-quiz-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./geo-quiz-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
